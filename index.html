@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>TTOTD web — asset tools</title>
+    <script type="module" crossorigin src="/assets/index-LNMD_bwo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Du0nUEVG.css">
+  </head>
+  <body>
+    <!-- play mode (the page without ?dev / ?tools): the game folder, then the title screen -->
+    <div id="play-gate" hidden>
+      <h1>The Typing of the Dead</h1>
+      <p>Choose your own game folder (the one containing <code>Tod_e.exe</code>). It is read in your browser — nothing is uploaded.</p>
+      <div class="actions">
+        <button id="play-pick">Open game folder…</button>
+        <button id="play-reopen" class="secondary" hidden></button>
+        <input id="play-dirinput" type="file" webkitdirectory multiple hidden />
+      </div>
+      <p id="play-busy" class="muted"></p>
+      <p class="muted"><a href="?tools">Asset tools</a></p>
+      <p id="play-version" class="muted"></p>
+      <p id="play-storage" class="muted"></p>
+    </div>
+    <header>
+      <h1>TTOTD web <small>asset tools</small></h1>
+      <p class="hint">Pick your own game folder (the one containing <code>Tod_e.exe</code>). Files are read locally in your browser — nothing is uploaded.</p>
+      <div class="actions">
+        <button id="pick">Open game folder…</button>
+        <button id="reopen" hidden></button>
+        <input id="dirinput" type="file" webkitdirectory multiple hidden />
+        <button id="play-game" hidden title="Play the game from Stage 1">▶ PLAY</button>
+        <button id="play-menu" hidden title="The game's own front end: the title screen, then the mode select">Game Menu</button>
+        <span id="play-from" hidden title="Debug: start part-way — the earlier blocks are played quickly first, without showing them, so everything they placed is there">
+          from stage <input id="play-stage" type="number" min="1" max="6" value="1" />
+          block <input id="play-block" type="number" min="0" value="0" />
+        </span>
+        <span id="busy" class="muted"></span>
+      </div>
+    </header>
+    <nav id="tabs" hidden>
+      <button data-tab="files" class="tab active">Files</button>
+      <button data-tab="textures" class="tab">Textures</button>
+      <button data-tab="models" class="tab">Models</button>
+      <button data-tab="chars" class="tab">Characters</button>
+      <button data-tab="props" class="tab">Props</button>
+      <button data-tab="words" class="tab">Words</button>
+      <button data-tab="stage" class="tab">Stage</button>
+      <button data-tab="events" class="tab">Events</button>
+    </nav>
+    <main id="tab-files">
+      <section id="report" hidden></section>
+      <section id="player" hidden></section>
+      <section id="hex" hidden></section>
+      <section id="browser" hidden>
+        <input id="filter" type="search" placeholder="Filter files… (e.g. st1, boss, .wav)" />
+        <div id="categories"></div>
+      </section>
+    </main>
+    <main id="tab-textures" class="wide" hidden>
+      <div id="tex-layout">
+        <aside id="tex-sets">
+          <input id="tex-filter" type="search" placeholder="Filter sets… (e.g. zom, st1, boss)" />
+          <div id="tex-set-list"></div>
+        </aside>
+        <section id="tex-view">
+          <div id="tex-toolbar">
+            <strong id="tex-title">Pick a texture set</strong>
+            <span id="tex-info" class="muted"></span>
+            <span class="spacer"></span>
+            <label>Zoom <select id="tex-zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
+            <label title="Textures are stored bottom-up (the game's texture coordinates count from the bottom). Untick to see raw memory order."><input id="tex-flip" type="checkbox" checked /> upright (as in game)</label>
+            <label><input id="tex-alpha" type="checkbox" checked /> show transparency</label>
+          </div>
+          <div id="tex-grid"></div>
+        </section>
+      </div>
+    </main>
+    <main id="tab-models" class="wide" hidden>
+      <div id="mdl-layout">
+        <aside id="mdl-files">
+          <input id="mdl-filter" type="search" placeholder="Filter files… (e.g. zom, boss, st1)" />
+          <div id="mdl-file-list"></div>
+        </aside>
+        <aside id="mdl-models">
+          <div class="muted small" id="mdl-models-head">Models</div>
+          <div id="mdl-model-list"></div>
+        </aside>
+        <section id="mdl-view">
+          <div id="mdl-toolbar">
+            <strong id="mdl-title">Pick a model file</strong>
+            <span id="mdl-info" class="muted"></span>
+            <span class="spacer"></span>
+            <label>Textures <select id="mdl-texset"></select></label>
+            <label title="Draw every model of the file at once (stage files place their pieces in world space)"><input id="mdl-all" type="checkbox" /> all models</label>
+            <label><input id="mdl-lit" type="checkbox" checked /> lighting</label>
+            <label title="Back-face culling as the game sets it"><input id="mdl-cull" type="checkbox" checked /> culling</label>
+            <button id="mdl-reset" class="small secondary">reset view</button>
+          </div>
+          <div id="mdl-canvas-wrap"><canvas id="mdl-canvas"></canvas>
+            <div id="mdl-help" class="muted">drag: rotate · shift-drag / right-drag: pan · wheel: zoom</div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <main id="tab-chars" class="wide" hidden>
+      <div id="chr-layout">
+        <aside id="chr-types">
+          <input id="chr-filter" type="search" placeholder="Filter characters… (e.g. player, zn, boss)" />
+          <div id="chr-type-list"></div>
+        </aside>
+        <aside id="chr-motions">
+          <div class="muted small" id="chr-motions-head">Motions</div>
+          <div id="chr-motion-list"></div>
+        </aside>
+        <section id="chr-view">
+          <div id="chr-toolbar">
+            <strong id="chr-title">Pick a character</strong>
+            <span id="chr-info" class="muted"></span>
+            <span class="spacer"></span>
+            <button id="chr-play" class="small">❚❚ pause</button>
+            <input id="chr-frame" type="range" min="0" max="0" value="0" />
+            <span id="chr-frame-label" class="muted mono">0 / 0</span>
+            <label>speed <select id="chr-speed"><option value="1" selected>1×</option><option value="0.5">½×</option><option value="0.25">¼×</option><option value="0.1">⅒×</option></select></label>
+            <label><input id="chr-lit" type="checkbox" checked /> lighting</label>
+            <label><input id="chr-cull" type="checkbox" checked /> culling</label>
+            <label title="Keep the character in place (ignore root movement)"><input id="chr-inplace" type="checkbox" /> in place</label>
+            <label title="A simple room around the character, mirrored by shiny metal (char_adv04, #68)"><input id="chr-room" type="checkbox" /> room</label>
+            <label title="Where the light comes from">light <select id="chr-light"><option value="camera" selected>from the camera</option><option value="own">own place</option></select></label>
+            <label title="The light's direction, around the character">around <input id="chr-light-around" class="chr-light" type="range" min="-180" max="180" value="40" /></label>
+            <label title="The light's height">height <input id="chr-light-up" class="chr-light" type="range" min="-20" max="89" value="35" /></label>
+            <label title="The light's brightness">brightness <input id="chr-light-bright" class="chr-light" type="range" min="0" max="180" value="100" /></label>
+            <button id="chr-reset" class="small secondary">reset view</button>
+          </div>
+          <div class="canvas-wrap"><canvas id="chr-canvas"></canvas>
+            <div class="canvas-help muted">drag: rotate · shift-drag / right-drag: pan · wheel: zoom · space: play/pause · ←/→: step</div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <main id="tab-props" class="wide" hidden>
+      <div id="prp-layout">
+        <aside id="prp-types">
+          <input id="prp-filter" type="search" placeholder="Filter props… (e.g. door, garasu, bridge)" />
+          <div id="prp-type-list"></div>
+        </aside>
+        <aside id="prp-motions">
+          <div class="muted small" id="prp-motions-head">Motions</div>
+          <div id="prp-motion-list"></div>
+        </aside>
+        <section id="prp-view">
+          <div id="prp-toolbar">
+            <strong id="prp-title">Pick a prop</strong>
+            <span id="prp-info" class="muted"></span>
+            <span class="spacer"></span>
+            <button id="prp-play" class="small">❚❚ pause</button>
+            <input id="prp-frame" type="range" min="0" max="0" value="0" />
+            <span id="prp-frame-label" class="muted mono">0 / 0</span>
+            <label>speed <select id="prp-speed"><option value="1" selected>1×</option><option value="0.5">½×</option><option value="0.25">¼×</option><option value="0.1">⅒×</option></select></label>
+            <label><input id="prp-lit" type="checkbox" checked /> lighting</label>
+            <label><input id="prp-cull" type="checkbox" checked /> culling</label>
+            <label>background <select id="prp-bg"><option value="dark" selected>dark</option><option value="black">black</option><option value="light">light</option></select></label>
+            <button id="prp-fitframe" class="small secondary" title="Zoom to the pieces at the current frame">fit frame</button>
+            <button id="prp-reset" class="small secondary">reset view</button>
+          </div>
+          <div class="canvas-wrap"><canvas id="prp-canvas"></canvas>
+            <div class="canvas-help muted">drag: rotate · shift-drag / right-drag: pan · wheel: zoom · space: play/pause · ←/→: step · ★ = motion the game pairs with this prop</div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <main id="tab-events" class="wide" hidden>
+      <div id="evt-layout">
+        <aside id="evt-blocks">
+          <select id="evt-file"></select>
+          <div class="muted small" id="evt-blocks-head">Blocks</div>
+          <div id="evt-block-list"></div>
+        </aside>
+        <section id="evt-view">
+          <div id="evt-toolbar">
+            <strong id="evt-title">Pick a block</strong>
+            <span id="evt-info" class="muted"></span>
+            <span class="spacer"></span>
+            <label title="Show every word of each command"><input id="evt-raw" type="checkbox" /> raw words</label>
+          </div>
+          <div id="evt-listing" class="mono"></div>
+        </section>
+      </div>
+    </main>
+    <main id="tab-words" class="wide" hidden>
+      <div id="wrd-layout">
+        <aside id="wrd-lists">
+          <input id="wrd-filter" type="search" placeholder="Search all words…" />
+          <div class="muted small" id="wrd-lists-head">Word lists</div>
+          <div id="wrd-list-list"></div>
+        </aside>
+        <aside id="wrd-words">
+          <div class="muted small" id="wrd-words-head">Words</div>
+          <div id="wrd-word-list"></div>
+        </aside>
+        <section id="wrd-view">
+          <div id="wrd-toolbar">
+            <strong id="wrd-title">Pick a word</strong>
+            <span class="spacer"></span>
+            <label>typed <input id="wrd-typed" type="range" min="0" max="0" value="0" /></label>
+            <span id="wrd-typed-label" class="muted mono">0</span>
+            <label>size <input id="wrd-size" type="number" value="23.75" step="0.25" min="8" max="64" /> px</label>
+          </div>
+          <div id="wrd-stage"><canvas id="wrd-canvas"></canvas><div id="wrd-box"></div></div>
+          <p class="muted small">Letters are the game's own letter models (<code>pol/tod_boxetc.bin</code>, texture atlas palette bank 0), laid out with the exe's per-letter widths; colours yellow (1,1,0) / white. Size 23.75 px matches the 640×480 boss screenshot. The box frame here is a placeholder — the real frame models come with typing (M8).</p>
+          <div id="wrd-font-head"><strong>Japanese system font</strong> <span class="muted">word/font.bin — 7 807 glyphs, 24×24, 2-bit (menus, name entry)</span>
+            <select id="wrd-font-block">
+              <option value="829f">Hiragana</option><option value="8340">Katakana</option><option value="8260">Full-width Latin</option><option value="889f">Kanji (first 240)</option><option value="8140">Symbols</option>
+            </select></div>
+          <canvas id="wrd-font"></canvas>
+        </section>
+      </div>
+    </main>
+    <main id="tab-stage" class="wide" hidden>
+      <div id="stg-layout">
+        <aside id="stg-side">
+          <label>Stage <select id="stg-select"></select></label>
+          <div class="muted small" id="stg-files-head">Files</div>
+          <div id="stg-file-list"></div>
+          <details id="stg-light" open>
+            <summary>Scene light &amp; fog</summary>
+            <p class="muted tiny">The game's inputs (exe reset values). Each scene's real values are set by the event script — coming in M9.</p>
+            <div class="light-grid">
+              <label>colour R <input id="sl-r" type="range" min="0" max="1.5" step="0.01" value="1" /></label><span id="sl-r-v" class="mono"></span>
+              <label>colour G <input id="sl-g" type="range" min="0" max="1.5" step="0.01" value="1" /></label><span id="sl-g-v" class="mono"></span>
+              <label>colour B <input id="sl-b" type="range" min="0" max="1.5" step="0.01" value="1" /></label><span id="sl-b-v" class="mono"></span>
+              <label>intensity <input id="sl-i" type="range" min="0" max="1.5" step="0.01" value="1" /></label><span id="sl-i-v" class="mono"></span>
+              <label>light pitch <input id="sl-p" type="range" min="-90" max="90" step="1" value="0" /></label><span id="sl-p-v" class="mono"></span>
+              <label>light yaw <input id="sl-y" type="range" min="-180" max="180" step="1" value="0" /></label><span id="sl-y-v" class="mono"></span>
+              <label class="inline"><span><input id="sl-fog" type="checkbox" /> fog</span></label><span></span>
+              <label>fog start <input id="sl-fs" type="range" min="-500" max="2000" step="10" value="0" /></label><span id="sl-fs-v" class="mono"></span>
+              <label>fog end <input id="sl-fe" type="range" min="10" max="4000" step="10" value="1000" /></label><span id="sl-fe-v" class="mono"></span>
+              <label>fog colour <input id="sl-fc" type="color" value="#000000" /></label><span></span>
+            </div>
+            <button id="sl-reset" class="small secondary">reset to exe defaults</button>
+          </details>
+        </aside>
+        <section id="stg-view">
+          <div id="stg-toolbar">
+            <strong id="stg-title">Stage</strong>
+            <span id="stg-info" class="muted"></span>
+            <span class="spacer"></span>
+            <label>camera <select id="stg-cammode"><option value="fly">free fly</option><option value="path">game path</option><option value="events">event script</option></select></label>
+            <span id="stg-path-controls" hidden>
+              <select id="stg-path"></select>
+              <button id="stg-play" class="small">▶ play</button>
+              <input id="stg-time" type="range" min="0" max="0" step="1" value="0" />
+              <span id="stg-time-label" class="muted mono">0</span>
+              <select id="stg-speed"><option value="1" selected>1×</option><option value="0.5">½×</option><option value="0.25">¼×</option><option value="2">2×</option></select>
+              <label title="When a path ends, continue into the path that starts where it ends (first option at a branch); stop at the end of a run"><input id="stg-chain" type="checkbox" checked /> follow route</label>
+            </span>
+            <span id="stg-evt-controls" hidden>
+              <select id="stg-evt-block" title="Block to start from (Stage 1's event script)"></select>
+              <button id="stg-evt-play" class="small">▶ play</button>
+              <button id="stg-evt-restart" class="small secondary">restart</button>
+              <select id="stg-evt-speed"><option value="1" selected>1×</option><option value="0.5">½×</option><option value="2">2×</option><option value="4">4×</option></select>
+              <label title="Fights are not ported yet: the camera holds this long where enemies would attack">fight <select id="stg-evt-hold"><option value="60">1 s</option><option value="180" selected>3 s</option><option value="600">10 s</option></select></label>
+              <span id="stg-evt-clock" class="muted mono"></span>
+            </span>
+            <label><input id="stg-lit" type="checkbox" checked /> lighting</label>
+            <label><input id="stg-cull" type="checkbox" checked /> culling</label>
+            <span id="stg-pos" class="muted mono"></span>
+          </div>
+          <div class="canvas-wrap"><canvas id="stg-canvas" tabindex="0"></canvas>
+            <div id="stg-overlay" hidden>
+              <div id="stg-bar-top" class="cine-bar"></div>
+              <div id="stg-bar-bottom" class="cine-bar"></div>
+              <canvas id="stg-skip" width="256" height="32"></canvas>
+              <div id="stg-subtitle"></div>
+              <div id="stg-spawn-labels"></div>
+            </div>
+            <div class="canvas-help muted">drag: look · W/A/S/D: move · Q/E: down/up · shift: fast · wheel: speed</div>
+          </div>
+          <div id="stg-evt-log" class="mono" hidden></div>
+        </section>
+      </div>
+    </main>
+    <div id="game" hidden>
+      <canvas id="game-canvas"></canvas>
+      <div id="game-overlay">
+        <canvas id="game-title"></canvas>
+        <canvas id="game-skip"></canvas>
+        <div id="game-subtitle"></div>
+        <div id="game-status"></div>
+        <div id="game-debug" title="Debug: until the real HUD is ported"></div>
+        <div id="game-continue" hidden></div>
+        <div id="game-bossbar" hidden><div></div></div>
+        <div id="game-challenge" hidden></div>
+      </div>
+      <div id="game-quit" hidden></div>
+      <div id="game-help">Enter: skip scene · Esc: cancel word</div>
+      <button id="game-full" tabindex="-1" hidden>Full screen</button>
+      <button id="game-wide" tabindex="-1" title="Widescreen or the original 4:3">Wide</button>
+      <button id="game-volume" tabindex="-1" title="Sound volume">♪ 100%</button>
+    </div>
+  </body>
+</html>
